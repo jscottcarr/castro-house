@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casa Isabel — Castro de Cepeda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --stone: #8B7D6B;
+      --earth: #5C4A3A;
+      --warm-white: #FAF7F2;
+      --cream: #F0EBE1;
+      --charcoal: #2C2824;
+      --accent: #A0522D;
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--warm-white);
+      color: var(--charcoal);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 4rem 2rem 2rem;
+    }
+
+    header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--earth);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    header .subtitle {
+      font-size: 1.05rem;
+      color: var(--stone);
+      margin-top: 0.5rem;
+      font-weight: 300;
+    }
+
+    header .map-link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 400;
+      font-size: 0.95rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    header .map-link:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    header .map-link::before {
+      content: '📍 ';
+    }
+
+    /* ── Slideshow ── */
+    .slideshow-wrap {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .slideshow {
+      position: relative;
+      background: var(--charcoal);
+      border-radius: 4px;
+      overflow: hidden;
+      aspect-ratio: 3 / 2;
+    }
+
+    .slideshow img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .slideshow img.active {
+      opacity: 1;
+    }
+
+    .slideshow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      border: none;
+      font-size: 2rem;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      z-index: 2;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .slideshow-btn:hover { background: rgba(0,0,0,0.55); }
+    .slideshow-btn.prev { left: 12px; }
+    .slideshow-btn.next { right: 12px; }
+
+    .slide-counter {
+      text-align: center;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--stone);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── History Section ── */
+    .history {
+      max-width: 720px;
+      margin: 3rem auto;
+      padding: 0 2rem 4rem;
+    }
+
+    .history h2 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      color: var(--earth);
+      margin-bottom: 1rem;
+      font-weight: 400;
+    }
+
+    .history p {
+      margin-bottom: 1rem;
+      font-size: 1.05rem;
+    }
+
+    .history a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .history a:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    .history .divider {
+      display: block;
+      width: 40px;
+      height: 2px;
+      background: var(--stone);
+      margin: 2rem 0;
+      opacity: 0.4;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.85rem;
+      color: var(--stone);
+      border-top: 1px solid var(--cream);
+    }
+
+    /* ── Loading state ── */
+    .slideshow .loading-msg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.95rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      header { padding: 2.5rem 1.5rem 1.5rem; }
+      .slideshow { aspect-ratio: 4 / 3; }
+      .slideshow-btn { width: 40px; height: 40px; font-size: 1.5rem; }
+      .history { padding: 0 1.5rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Casa Isabel</h1>
+    <p class="subtitle">Castro de Cepeda, León, Spain</p>
+    <a class="map-link"
+       href="https://www.google.com/maps/place/Castro+de+Cepeda,+24397+Le%C3%B3n,+Spain/@42.6577,-6.0278,15z"
+       target="_blank" rel="noopener">
+      View on Google Maps
+    </a>
+  </header>
+
+  <div class="slideshow-wrap">
+    <div class="slideshow" id="slideshow">
+      <div class="loading-msg">Loading photos…</div>
+    </div>
+    <div class="slide-counter" id="counter"></div>
+  </div>
+
+  <section class="history">
+    <h2>About the Area</h2>
+    <p>
+      Castro de Cepeda is a village of about 30 people in the municipality of Quintana del Castillo,
+      in León province, Castile and León. It sits at roughly 1,005 meters elevation on an open
+      plateau in the foothills of the Cantabrian Mountains, about 45 km west of the city of León.
+    </p>
+    <p>
+      The name "Castro" refers to the ancient hilltop fortifications built by Celtic peoples
+      around the 8th century BC throughout northwest Iberia. These <em>castros</em> — ringed by
+      ditches and stone walls — were later destroyed or rebuilt by the Romans to control the
+      territory. Traces of this deep history mark the landscape across La Cepeda.
+    </p>
+
+    <span class="divider"></span>
+
+    <h2>La Cepeda</h2>
+    <p>
+      La Cepeda is a historic comarca — a traditional region without formal administrative
+      status — bordered by La Maragatería, El Bierzo, Omaña, and the Vega del Órbigo.
+      It is a landscape of rolling pastureland, stone villages, and long winters. The cuisine
+      is hearty mountain fare: cecina, botillo, cocido leonés, and garlic soup, washed down
+      with wine from nearby Bierzo.
+    </p>
+    <p>
+      The village church, dedicated to San Pelayo Mártir, dates primarily from the 18th century
+      in a mix of baroque and neoclassical styles — the most prominent building in Castro de Cepeda.
+    </p>
+
+    <span class="divider"></span>
+
+    <h2>Queen Isabel</h2>
+    <p>
+      The house is named for Isabel I de Castilla — Isabella the Catholic — the queen whose
+      reign defined this part of Spain. Born in 1451 in Madrigal de las Altas Torres, she
+      inherited the throne of Castile in 1474 and married Ferdinand II of Aragon, uniting the
+      two most powerful kingdoms on the peninsula. Together they completed the Reconquista,
+      drove the last Moorish rulers from Granada in 1492, and sponsored Columbus's first voyage
+      to the Americas that same year.
+    </p>
+    <p>
+      Isabel was a Castilian through and through. León and Castile had been joined as a single
+      crown since the 13th century, and the lands around La Cepeda fell squarely within her
+      domain. The language, law, and identity of this region were shaped under her rule and
+      the centuries of Castilian governance that followed. Her coat of arms — the castle of
+      Castile and the lion of León — still appears on the Spanish flag today.
+    </p>
+
+    <span class="divider"></span>
+
+    <h2>Astorga and the Camino de Santiago</h2>
+    <p>
+      The nearest city of any size is Astorga, about 30 km to the south — a Roman-era crossroads
+      that has served as a waypoint on the Camino de Santiago for over a thousand years. Pilgrims
+      walking the Camino Francés pass directly through Astorga on their way west to Santiago de
+      Compostela, and the town has been shaped by centuries of that foot traffic: its old quarter
+      is dense with hostels, churches, and the chocolate shops for which Astorga is known.
+    </p>
+    <p>
+      Two buildings dominate the skyline. The Catedral de Santa María de Astorga, begun in the
+      15th century and built over roughly 300 years, blends late Gothic, Renaissance, and baroque
+      elements. Its carved stone facade and altarpiece are among the finest in León province.
+    </p>
+    <p>
+      Next door stands the Palacio Episcopal, a fantasy of turrets and pointed arches designed by
+      Antoni Gaudí in the 1880s when the bishop of Astorga — a fellow Catalan — commissioned him
+      to replace the old episcopal residence after a fire. Gaudí never saw it finished (he left
+      the project over disputes with the diocese), but the building is unmistakably his: granite
+      walls, soaring neo-Gothic windows, and an interior that now houses the Museo de los Caminos,
+      dedicated to the history of the pilgrimage route.
+    </p>
+
+    <span class="divider"></span>
+
+    <h2>Getting There from Valencia</h2>
+    <p>
+      The easiest route is to take the train from Valencia to León. Renfe runs daily
+      high-speed (AVE/Alvia) service connecting the two cities, typically with a change
+      in Madrid — the full journey takes roughly 5 to 6 hours depending on the connection.
+      Book at <a href="https://www.renfe.com" target="_blank" rel="noopener">renfe.com</a>
+      or through the Renfe app. Direct trains occasionally run but are less frequent, so
+      check schedules in advance.
+    </p>
+    <p>
+      From León's train station, Castro de Cepeda is about 45 km west — around 40 minutes
+      by car. You can rent a car at the station (Europcar and Enterprise both have offices
+      nearby), or arrange a taxi. A local taxi from León to Castro de Cepeda typically runs
+      around €50–60. For return trips or ongoing transport, it helps to have a local driver's
+      number; ask us and we can connect you.
+    </p>
+
+    <span class="divider"></span>
+
+    <h2>About the House</h2>
+    <p>
+      The sellers are leaving all the furniture with the house, with the exception of the
+      living room couch, the twin beds, and the bed in the master bedroom. Everything else
+      — tables, chairs, kitchen items, wardrobes, and so on — stays.
+    </p>
+    <p>
+      There is also a very large attached garage that isn't shown in the photos. Plenty of
+      room for a car, storage, or whatever else you want to put in it.
+    </p>
+  </section>
+
+  <footer>
+    Carr Family &middot; 2026
+  </footer>
+
+  <script>
+    // ─── CONFIG ───────────────────────────────────────────────
+    // Set this to the number of photos in the photos/ directory.
+    const PHOTO_COUNT = 10;
+    const PHOTO_PREFIX = 'photos/castro';
+    // ──────────────────────────────────────────────────────────
+
+    const slideshow = document.getElementById('slideshow');
+    const counter = document.getElementById('counter');
+    let current = 0;
+    let images = [];
+
+    function init() {
+      // Remove loading message
+      const msg = slideshow.querySelector('.loading-msg');
+
+      for (let i = 1; i <= PHOTO_COUNT; i++) {
+        const img = document.createElement('img');
+        img.src = `${PHOTO_PREFIX}-${i}.jpg`;
+        img.alt = `Photo ${i} of ${PHOTO_COUNT}`;
+        img.loading = (i <= 2) ? 'eager' : 'lazy';
+        if (i === 1) img.classList.add('active');
+        slideshow.appendChild(img);
+        images.push(img);
+      }
+
+      if (msg) msg.remove();
+
+      // Prev / Next buttons
+      const prev = document.createElement('button');
+      prev.className = 'slideshow-btn prev';
+      prev.innerHTML = '&#8249;';
+      prev.setAttribute('aria-label', 'Previous photo');
+      prev.addEventListener('click', () => go(-1));
+      slideshow.appendChild(prev);
+
+      const next = document.createElement('button');
+      next.className = 'slideshow-btn next';
+      next.innerHTML = '&#8250;';
+      next.setAttribute('aria-label', 'Next photo');
+      next.addEventListener('click', () => go(1));
+      slideshow.appendChild(next);
+
+      updateCounter();
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') go(-1);
+        if (e.key === 'ArrowRight') go(1);
+      });
+
+      // Swipe support for mobile
+      let touchStartX = 0;
+      slideshow.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      slideshow.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 50) go(diff < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+
+    function go(dir) {
+      images[current].classList.remove('active');
+      current = (current + dir + PHOTO_COUNT) % PHOTO_COUNT;
+      images[current].classList.add('active');
+      updateCounter();
+    }
+
+    function updateCounter() {
+      counter.textContent = `${current + 1} / ${PHOTO_COUNT}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>
